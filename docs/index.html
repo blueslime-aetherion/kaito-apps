@@ -1,0 +1,784 @@
+<title>Kaito Apps</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Showcase website untuk tiga aplikasi Flutter buatan Kaito: DompetKu (keuangan pribadi), Brewly (manajemen bisnis kopi), dan InvoiceKu (invoicing). Tema terang premium dengan aksen biru, teks fitur di atas dan galeri screenshot dalam bingkai ponsel penuh-lebar di bawah, dengan animasi scroll-reveal halus, pembatas bergelombang berwarna antar section, dan tombol unduh APK tiap aplikasi.">
+<style>
+  /*
+    Layout: light "product" page. Each app band stacks its intro (badge,
+    title, tagline, feature chips, CTA) full-width on top, then a full-width
+    horizontally-scrolling row of larger phone-framed screenshots below.
+    Sections fade/rise into view on scroll; a soft color glow sits behind
+    each band's content, and a curved, color-blended divider bridges the
+    transition into the next section so the page doesn't feel flat between
+    apps; the odd PDF export gets its own "document" frame instead of being
+    cropped into a phone bezel.
+  */
+  :root{
+    --bg:#f6f8fc;
+    --bg-soft:#eef2fa;
+    --surface:#ffffff;
+    --surface-soft:#f1f4fa;
+    --border:#e2e8f3;
+    --border-strong:#cfd8ea;
+    --fg:#111a2c;
+    --muted:#5b6a84;
+    --muted-dim:#8b97ac;
+    --accent:#2f6fed;
+    --accent-deep:#1947b3;
+    --accent-soft:rgba(47,111,237,0.09);
+    --accent-soft-strong:rgba(47,111,237,0.16);
+    --shadow-sm: 0 1px 2px rgba(17,26,44,0.05);
+    --shadow-md: 0 10px 30px -12px rgba(17,26,44,0.14);
+    --shadow-lg: 0 24px 60px -20px rgba(17,26,44,0.20);
+
+    --dompetku:#0f9d68;
+    --dompetku-soft:rgba(15,157,104,0.10);
+    --brewly:#c3740c;
+    --brewly-soft:rgba(195,116,12,0.10);
+    --invoiceku:#6e4bf0;
+    --invoiceku-soft:rgba(110,75,240,0.10);
+
+    color-scheme: light;
+    font-size:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0a0f1c; --bg-soft:#0d1526; --surface:#121a2c; --surface-soft:#161f34;
+      --border:rgba(255,255,255,0.09); --border-strong:rgba(255,255,255,0.16);
+      --fg:#eef2f9; --muted:#93a1ba; --muted-dim:#5f6d87;
+      --accent:#5b9dff; --accent-deep:#8fb8ff;
+      --accent-soft:rgba(91,157,255,0.14); --accent-soft-strong:rgba(91,157,255,0.22);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+      --shadow-md: 0 10px 30px -12px rgba(0,0,0,0.55);
+      --shadow-lg: 0 24px 60px -20px rgba(0,0,0,0.65);
+      --dompetku:#34d399; --dompetku-soft:rgba(52,211,153,0.14);
+      --brewly:#e3a13a; --brewly-soft:rgba(227,161,58,0.14);
+      --invoiceku:#a68cff; --invoiceku-soft:rgba(166,140,255,0.16);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0a0f1c; --bg-soft:#0d1526; --surface:#121a2c; --surface-soft:#161f34;
+    --border:rgba(255,255,255,0.09); --border-strong:rgba(255,255,255,0.16);
+    --fg:#eef2f9; --muted:#93a1ba; --muted-dim:#5f6d87;
+    --accent:#5b9dff; --accent-deep:#8fb8ff;
+    --accent-soft:rgba(91,157,255,0.14); --accent-soft-strong:rgba(91,157,255,0.22);
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+    --shadow-md: 0 10px 30px -12px rgba(0,0,0,0.55);
+    --shadow-lg: 0 24px 60px -20px rgba(0,0,0,0.65);
+    --dompetku:#34d399; --dompetku-soft:rgba(52,211,153,0.14);
+    --brewly:#e3a13a; --brewly-soft:rgba(227,161,58,0.14);
+    --invoiceku:#a68cff; --invoiceku-soft:rgba(166,140,255,0.16);
+    color-scheme: dark;
+  }
+
+  *{box-sizing:border-box}
+  body{
+    background:var(--bg);
+    color:var(--fg);
+    font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.disp{
+    font-family:"Space Grotesk","Inter",sans-serif;
+    text-wrap:balance;
+    letter-spacing:-0.015em;
+  }
+  a{color:inherit}
+  img{max-width:100%;display:block}
+  .wrap{
+    max-width:1100px;
+    margin:0 auto;
+    padding-left:max(16px, env(safe-area-inset-left,0px));
+    padding-right:max(16px, env(safe-area-inset-right,0px));
+  }
+  .eyebrow{
+    text-transform:uppercase;
+    letter-spacing:0.13em;
+    font-size:0.72rem;
+    font-weight:700;
+    color:var(--muted);
+  }
+
+  /* ---------- scroll reveal ---------- */
+  .reveal{opacity:0; transform:translateY(14px); transition:opacity .45s cubic-bezier(.2,.7,.2,1), transform .45s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in-view{opacity:1; transform:none}
+  .reveal-stagger > *{opacity:0; transform:translateY(16px); transition:opacity .55s ease, transform .55s ease}
+  .reveal-stagger.in-view > *{opacity:1; transform:none}
+  .reveal-stagger.in-view > *:nth-child(1){transition-delay:.02s}
+  .reveal-stagger.in-view > *:nth-child(2){transition-delay:.08s}
+  .reveal-stagger.in-view > *:nth-child(3){transition-delay:.14s}
+  .reveal-stagger.in-view > *:nth-child(4){transition-delay:.20s}
+  .reveal-stagger.in-view > *:nth-child(5){transition-delay:.26s}
+  .reveal-stagger.in-view > *:nth-child(6){transition-delay:.32s}
+  @media (prefers-reduced-motion: reduce){
+    .reveal, .reveal-stagger > *{opacity:1 !important; transform:none !important; transition:none !important}
+  }
+
+  /* ---------- nav ---------- */
+  body::before{
+    content:"";
+    position:fixed;
+    inset:0 0 auto;
+    height:env(safe-area-inset-top,0px);
+    z-index:30;
+    background:rgba(246,248,252,0.75);
+  }
+  @media (prefers-color-scheme: dark){ body::before{ background:rgba(10,15,28,0.75) } }
+  :root[data-theme="dark"] body::before{ background:rgba(10,15,28,0.75) }
+  nav{
+    position:sticky;
+    top:env(safe-area-inset-top,0px);
+    z-index:20;
+    backdrop-filter:blur(14px) saturate(160%);
+    -webkit-backdrop-filter:blur(14px) saturate(160%);
+    background:rgba(246,248,252,0.78);
+    border-bottom:1px solid var(--border);
+  }
+  @media (prefers-color-scheme: dark){ nav{ background:rgba(10,15,28,0.78) } }
+  :root[data-theme="dark"] nav{ background:rgba(10,15,28,0.78) }
+  nav .wrap{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:1rem;
+    padding-block:0.85rem;
+  }
+  .brand{
+    display:flex;
+    align-items:center;
+    gap:0.6rem;
+    font-family:"Space Grotesk",sans-serif;
+    font-weight:700;
+    font-size:1rem;
+  }
+  .brand-mark{
+    width:30px;height:30px;border-radius:9px;
+    background:linear-gradient(135deg,var(--accent),var(--invoiceku));
+    display:flex;align-items:center;justify-content:center;
+    font-size:0.8rem;font-weight:700;color:#fff;
+    flex:none;
+  }
+  .nav-links{
+    display:flex;
+    gap:1.4rem;
+    font-size:0.86rem;
+    color:var(--muted);
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+  .nav-links::-webkit-scrollbar{display:none}
+  .nav-links a{
+    white-space:nowrap;
+    text-decoration:none;
+    font-weight:600;
+    padding-block:0.3rem;
+    border-bottom:2px solid transparent;
+    transition:color .15s, border-color .15s;
+  }
+  .nav-links a:hover, .nav-links a:focus-visible{color:var(--fg);border-color:var(--accent)}
+
+  /* ---------- hero ---------- */
+  .hero{
+    position:relative;
+    padding-top:5rem;
+    padding-bottom:6.5rem;
+    text-align:center;
+    overflow:hidden;
+    background:
+      radial-gradient(900px 480px at 50% -18%, var(--accent-soft-strong), transparent 60%),
+      linear-gradient(var(--bg-soft), var(--bg));
+  }
+  .hero-grid{
+    position:absolute;
+    inset:0;
+    background-image:
+      linear-gradient(var(--border) 1px, transparent 1px),
+      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size:56px 56px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, black 10%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, black 10%, transparent 75%);
+    opacity:0.6;
+    pointer-events:none;
+  }
+  .hero .wrap{position:relative;z-index:1}
+  .hero .eyebrow{display:inline-flex;align-items:center;gap:0.4rem;margin-bottom:1.3rem;background:var(--surface);border:1px solid var(--border);padding:0.35rem 0.8rem;border-radius:999px;box-shadow:var(--shadow-sm)}
+  .hero h1{
+    font-size:clamp(2.1rem, 5.6vw, 3.4rem);
+    font-weight:700;
+    margin:0 0 1rem;
+  }
+  .hero h1 em{
+    font-style:normal;
+    background:linear-gradient(120deg,var(--accent) 15%, var(--invoiceku) 65%, var(--brewly) 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .hero p{
+    color:var(--muted);
+    max-width:560px;
+    margin:0 auto;
+    font-size:1.08rem;
+  }
+  .hero-apps{
+    display:flex;
+    justify-content:center;
+    gap:0.85rem;
+    margin-top:2.5rem;
+    flex-wrap:wrap;
+  }
+  .hero-chip{
+    display:flex;
+    align-items:center;
+    gap:0.6rem;
+    padding:0.55rem 1.1rem 0.55rem 0.55rem;
+    border-radius:999px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    text-decoration:none;
+    font-size:0.88rem;
+    font-weight:600;
+    color:var(--fg);
+    box-shadow:var(--shadow-sm);
+    transition:transform .2s cubic-bezier(.2,.7,.3,1.4), box-shadow .2s, border-color .2s;
+  }
+  .hero-chip:hover{transform:translateY(-3px) scale(1.02); box-shadow:var(--shadow-md); border-color:var(--border-strong)}
+  .hero-chip img{width:28px;height:28px;border-radius:8px}
+
+  /* hero -> first section divider */
+  .divider{
+    display:block;
+    width:100%;
+    height:64px;
+    margin-top:-1px;
+    position:relative;
+    z-index:2;
+  }
+  .divider svg{display:block; width:100%; height:100%}
+
+  /* ---------- app section ---------- */
+  .app-section{
+    position:relative;
+    padding-block:4.6rem 3.6rem;
+    overflow:hidden;
+  }
+  .app-section .section-glow{
+    position:absolute;
+    inset:auto auto auto 50%;
+    top:-6rem;
+    width:min(900px, 140%);
+    height:420px;
+    transform:translateX(-50%);
+    background:radial-gradient(ellipse at center, var(--pill-bg), transparent 68%);
+    filter:blur(6px);
+    pointer-events:none;
+    z-index:0;
+  }
+  .app-section > .wrap{position:relative; z-index:1}
+
+  .section-index{
+    display:inline-flex;
+    align-items:center;
+    gap:0.5rem;
+    font-family:"Space Grotesk",sans-serif;
+    font-weight:700;
+    font-size:0.78rem;
+    letter-spacing:0.08em;
+    color:var(--accent-app);
+    margin-bottom:0.9rem;
+  }
+  .section-index::before,
+  .section-index::after{
+    content:"";
+    width:22px;
+    height:1px;
+    background:currentColor;
+    opacity:0.4;
+  }
+
+  .app-intro{
+    max-width:720px;
+    margin:0 auto 2.6rem;
+    text-align:center;
+  }
+  .app-head{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:0.9rem;
+    margin-bottom:1.4rem;
+  }
+  .app-icon{
+    width:64px;height:64px;border-radius:18px;
+    border:1px solid var(--border);
+    box-shadow:var(--shadow-md);
+    background:var(--surface);
+  }
+  .app-head h2{
+    font-size:1.9rem;
+    margin:0;
+  }
+  .app-tagline{color:var(--muted); font-size:1.02rem; max-width:560px; margin:0 auto 1.3rem}
+  .app-badge{
+    display:inline-flex;
+    align-items:center;
+    gap:0.4rem;
+    font-size:0.72rem;
+    font-weight:700;
+    letter-spacing:0.03em;
+    padding:0.32rem 0.7rem;
+    border-radius:999px;
+    background:var(--pill-bg);
+    color:var(--pill-fg);
+  }
+  .app-badge .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+
+  .feature-row{
+    list-style:none;
+    margin:0 0 1.6rem;
+    padding:0;
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    gap:0.6rem;
+  }
+  .feature-row li{
+    display:flex;
+    gap:0.5rem;
+    align-items:center;
+    font-size:0.88rem;
+    font-weight:600;
+    color:var(--fg);
+    background:var(--surface);
+    border:1px solid var(--border);
+    padding:0.5rem 0.9rem;
+    border-radius:999px;
+    box-shadow:var(--shadow-sm);
+    transition:transform .2s, box-shadow .2s;
+  }
+  .feature-row li:hover{transform:translateY(-2px); box-shadow:var(--shadow-md)}
+  .feature-row .ico{
+    flex:none;
+    width:18px;height:18px;
+    border-radius:6px;
+    background:var(--pill-bg);
+    color:var(--accent-app);
+    display:flex;align-items:center;justify-content:center;
+  }
+
+  .cta-row{display:flex; gap:0.7rem; flex-wrap:wrap; align-items:center; justify-content:center}
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:0.5rem;
+    padding:0.8rem 1.4rem;
+    border-radius:12px;
+    font-size:0.93rem;
+    font-weight:700;
+    text-decoration:none;
+    border:1px solid transparent;
+    cursor:pointer;
+    transition:transform .18s cubic-bezier(.2,.7,.3,1.4), box-shadow .18s, background .18s;
+    font-family:inherit;
+  }
+  .btn:active{transform:scale(0.97)}
+  .btn-primary{
+    background:var(--accent-app);
+    color:#fff;
+    box-shadow:0 12px 24px -10px var(--accent-app);
+  }
+  .btn-primary:hover{box-shadow:0 18px 32px -10px var(--accent-app); transform:translateY(-2px)}
+  .btn-ghost{
+    background:var(--surface);
+    border-color:var(--border-strong);
+    color:var(--fg);
+  }
+  .btn-ghost:hover{background:var(--surface-soft); transform:translateY(-2px)}
+
+  .toast{
+    font-size:0.8rem;
+    font-weight:600;
+    color:var(--accent-app);
+    background:var(--pill-bg);
+    border-radius:10px;
+    padding:0.6rem 0.85rem;
+    margin-top:0.8rem;
+    display:none;
+    width:100%;
+    text-align:center;
+  }
+  .toast.show{display:block}
+
+  /* ---------- full-width phone gallery ---------- */
+  .gallery-wrap{position:relative}
+  .gallery{
+    display:flex;
+    gap:1.3rem;
+    overflow-x:auto;
+    scroll-snap-type:x mandatory;
+    padding:0.8rem 0.6rem 1.2rem;
+    -webkit-overflow-scrolling:touch;
+    justify-content:flex-start;
+  }
+  .gallery::-webkit-scrollbar{height:6px}
+  .gallery::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:99px}
+
+  .phone{
+    flex:none;
+    width:206px;
+    scroll-snap-align:start;
+    aspect-ratio: 9 / 19.3;
+    border-radius:32px;
+    padding:9px;
+    background:linear-gradient(160deg,#20283a,#0d121d);
+    box-shadow:var(--shadow-lg), inset 0 0 0 1px rgba(255,255,255,0.06);
+    position:relative;
+    transition:transform .28s cubic-bezier(.2,.7,.2,1), box-shadow .28s;
+  }
+  .phone:hover{transform:translateY(-8px) scale(1.015)}
+  .phone::before{
+    content:"";
+    position:absolute;
+    top:9px; left:50%; transform:translateX(-50%);
+    width:42%; height:14px;
+    background:#0d121d;
+    border-radius:0 0 12px 12px;
+    z-index:2;
+  }
+  .phone-screen{
+    width:100%; height:100%;
+    border-radius:23px;
+    overflow:hidden;
+    background:#000;
+    position:relative;
+  }
+  .phone-screen img{width:100%; height:100%; object-fit:cover; object-position:top}
+
+  /* document frame: for exports like the PDF invoice, never cropped */
+  .doc{
+    flex:none;
+    height:396px;
+    scroll-snap-align:start;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:var(--surface);
+    border:1px solid var(--border-strong);
+    border-radius:16px;
+    box-shadow:var(--shadow-lg);
+    padding:14px;
+    transition:transform .28s cubic-bezier(.2,.7,.2,1), box-shadow .28s;
+  }
+  .doc:hover{transform:translateY(-8px) scale(1.015)}
+  .doc img{
+    height:100%;
+    width:auto;
+    max-width:none;
+    object-fit:contain;
+    border-radius:4px;
+    box-shadow:0 2px 10px rgba(17,26,44,0.12);
+  }
+
+  .gallery-controls{
+    display:flex;
+    gap:0.5rem;
+    justify-content:center;
+    margin-top:0.4rem;
+  }
+  .nav-btn{
+    width:36px;height:36px;
+    border-radius:50%;
+    border:1px solid var(--border-strong);
+    background:var(--surface);
+    color:var(--fg);
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    box-shadow:var(--shadow-sm);
+    transition:transform .15s, background .15s;
+  }
+  .nav-btn:hover{background:var(--surface-soft); transform:translateY(-2px)}
+
+  /* ---------- footer ---------- */
+  footer{
+    padding-block:2.6rem;
+    background:var(--bg-soft);
+    border-top:1px solid var(--border);
+  }
+  footer .wrap{
+    display:flex;
+    flex-wrap:wrap;
+    gap:1rem;
+    align-items:center;
+    justify-content:space-between;
+    color:var(--muted);
+    font-size:0.85rem;
+  }
+  footer a{color:var(--fg); text-decoration:none; border-bottom:1px solid var(--border-strong)}
+  footer a:hover{color:var(--accent)}
+</style>
+
+<nav>
+  <div class="wrap">
+    <div class="brand">
+      <span class="brand-mark">K</span>
+      Kaito Apps
+    </div>
+    <div class="nav-links">
+      <a href="#dompetku">DompetKu</a>
+      <a href="#brewly">Brewly</a>
+      <a href="#invoiceku">InvoiceKu</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="hero-grid"></div>
+  <div class="wrap">
+    <span class="eyebrow reveal">Dibuat oleh Kaito &middot; Flutter</span>
+    <h1 class="reveal">Tiga aplikasi, <em>satu tujuan</em>:<br>bikin urusan harian lebih ringan.</h1>
+    <p class="reveal">Lihat preview dan unduh langsung aplikasi keuangan, bisnis kopi, dan invoicing yang saya bangun dari nol dengan Flutter.</p>
+    <div class="hero-apps reveal-stagger reveal">
+      <a class="hero-chip" href="#dompetku"><img src="assets/dompetku_icon.png" alt=""> DompetKu</a>
+      <a class="hero-chip" href="#brewly"><img src="assets/brewly_icon.png" alt=""> Brewly</a>
+      <a class="hero-chip" href="#invoiceku"><img src="assets/InvoiceKu_icon.png" alt=""> InvoiceKu</a>
+    </div>
+  </div>
+  <!-- curved divider blending the hero into DompetKu's accent -->
+  <div class="divider">
+    <svg viewBox="0 0 1200 64" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,32 C250,70 450,0 700,24 C900,42 1050,10 1200,28 L1200,64 L0,64 Z" fill="var(--dompetku-soft)"></path>
+      <path d="M0,40 C250,74 470,16 720,36 C920,50 1060,26 1200,40 L1200,64 L0,64 Z" fill="var(--bg)"></path>
+    </svg>
+  </div>
+</header>
+
+<!-- ===================== DOMPETKU ===================== -->
+<section class="app-section" id="dompetku" style="--accent-app:var(--dompetku); --pill-bg:var(--dompetku-soft); --pill-fg:var(--dompetku); background:var(--bg)">
+  <div class="section-glow"></div>
+  <div class="wrap">
+    <div class="app-intro reveal">
+      <span class="section-index">01</span>
+      <div class="app-head">
+        <img class="app-icon" src="assets/dompetku_icon.png" alt="Ikon DompetKu">
+        <span class="app-badge"><span class="dot"></span>Keuangan pribadi</span>
+        <h2>DompetKu</h2>
+      </div>
+      <p class="app-tagline">Catat pemasukan dan pengeluaran harian, pantau saldo, dan lihat ke mana saja uang kamu pergi lewat statistik per kategori.</p>
+
+      <ul class="feature-row reveal-stagger reveal">
+        <li><span class="ico"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.5 12L13 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Ringkasan saldo harian</li>
+        <li><span class="ico"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.5 12L13 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Riwayat transaksi geser-edit</li>
+        <li><span class="ico"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.5 12L13 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Statistik grafik donat</li>
+        <li><span class="ico"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.5 12L13 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Export PDF/Excel &amp; backup</li>
+      </ul>
+
+      <div class="cta-row">
+        <button class="btn btn-primary" data-download="dompetku">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2v8m0 0l-3-3m3 3l3-3M3 13h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Unduh APK
+        </button>
+        <button class="btn btn-ghost" data-open-gallery="dompetku">Lihat semua layar</button>
+        <div class="toast" data-toast="dompetku"></div>
+      </div>
+    </div>
+
+    <div class="gallery-wrap reveal">
+      <div class="gallery" data-gallery="dompetku">
+        <div class="phone"><div class="phone-screen"><img src="assets/dompetku_1.jpg" alt="Beranda DompetKu menampilkan total saldo dan ringkasan harian"></div></div>
+        <div class="phone"><div class="phone-screen"><img src="assets/dompetku_2.jpg" alt="Transaksi terbaru DompetKu dan kategori pengeluaran terbesar"></div></div>
+        <div class="phone"><div class="phone-screen"><img src="assets/dompetku_3.jpg" alt="Riwayat transaksi DompetKu dengan opsi geser untuk edit dan hapus"></div></div>
+        <div class="phone"><div class="phone-screen"><img src="assets/dompetku_4.jpg" alt="Grafik donat statistik keuangan per kategori di DompetKu"></div></div>
+        <div class="phone"><div class="phone-screen"><img src="assets/dompetku_5.jpg" alt="Halaman profil DompetKu dengan opsi export PDF, Excel, dan backup"></div></div>
+      </div>
+      <div class="gallery-controls">
+        <button class="nav-btn" data-gallery-prev="dompetku" aria-label="Sebelumnya">&larr;</button>
+        <button class="nav-btn" data-gallery-next="dompetku" aria-label="Berikutnya">&rarr;</button>
+      </div>
+    </div>
+  </div>
+  <!-- curved divider blending DompetKu's accent into Brewly's -->
+  <div class="divider">
+    <svg viewBox="0 0 1200 64" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,36 C260,6 460,62 720,38 C930,18 1040,52 1200,30 L1200,64 L0,64 Z" fill="var(--brewly-soft)"></path>
+      <path d="M0,44 C260,16 480,66 740,44 C940,26 1050,56 1200,40 L1200,64 L0,64 Z" fill="var(--bg-soft)"></path>
+    </svg>
+  </div>
+</section>
+
+<!-- ===================== BREWLY ===================== -->
+<section class="app-section" id="brewly" style="--accent-app:var(--brewly); --pill-bg:var(--brewly-soft); --pill-fg:var(--brewly); background:var(--bg-soft)">
+  <div class="section-glow"></div>
+  <div class="wrap">
+    <div class="app-intro reveal">
+      <span class="section-index">02</span>
+      <div class="app-head">
+        <img class="app-icon" src="assets/brewly_icon.png" alt="Ikon Brewly">
+        <span class="app-badge"><span class="dot"></span>Manajemen bisnis kopi</span>
+        <h2>Brewly</h2>
+      </div>
+      <p class="app-tagline">Kelola bisnis kopi dari satu aplikasi: catat penjualan, hitung HPP otomatis per resep, pantau stok bahan baku, dan lihat laporan laba.</p>
+
+      <ul class="feature-row reveal-stagger reveal">
+        <li><span class="ico"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.5 12L13 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Penjualan &amp; margin otomatis</li>
+        <li><span class="ico"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.5 12L13 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Stok bahan baku real-time</li>
+        <li><span class="ico"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.5 12L13 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>HPP dihitung dari resep</li>
+        <li><span class="ico"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.5 12L13 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Laporan laba &amp; export PDF</li>
+      </ul>
+
+      <div class="cta-row">
+        <button class="btn btn-primary" data-download="brewly">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2v8m0 0l-3-3m3 3l3-3M3 13h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Unduh APK
+        </button>
+        <button class="btn btn-ghost" data-open-gallery="brewly">Lihat semua layar</button>
+        <div class="toast" data-toast="brewly"></div>
+      </div>
+    </div>
+
+    <div class="gallery-wrap reveal">
+      <div class="gallery" data-gallery="brewly">
+        <div class="phone"><div class="phone-screen"><img src="assets/brewly_1.jpg" alt="Beranda Brewly menampilkan omzet hari ini dan menu kelola bisnis"></div></div>
+        <div class="phone"><div class="phone-screen"><img src="assets/brewly_2.jpg" alt="Halaman penjualan Brewly dengan rincian HPP dan laba per produk"></div></div>
+        <div class="phone"><div class="phone-screen"><img src="assets/brewly_3.jpg" alt="Halaman pengeluaran Brewly dengan riwayat biaya operasional"></div></div>
+        <div class="phone"><div class="phone-screen"><img src="assets/brewly_4.jpg" alt="Daftar bahan baku Brewly lengkap dengan stok dan harga"></div></div>
+        <div class="phone"><div class="phone-screen"><img src="assets/brewly_5.jpg" alt="Menu produk Brewly dengan harga tiap item kopi"></div></div>
+        <div class="phone"><div class="phone-screen"><img src="assets/brewly_6.jpg" alt="Laporan keuangan Brewly dengan omzet, laba kotor, dan laba bersih"></div></div>
+      </div>
+      <div class="gallery-controls">
+        <button class="nav-btn" data-gallery-prev="brewly" aria-label="Sebelumnya">&larr;</button>
+        <button class="nav-btn" data-gallery-next="brewly" aria-label="Berikutnya">&rarr;</button>
+      </div>
+    </div>
+  </div>
+  <!-- curved divider blending Brewly's accent into InvoiceKu's -->
+  <div class="divider">
+    <svg viewBox="0 0 1200 64" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,30 C240,58 480,8 740,34 C950,54 1060,20 1200,36 L1200,64 L0,64 Z" fill="var(--invoiceku-soft)"></path>
+      <path d="M0,40 C240,64 500,14 760,40 C960,60 1070,28 1200,44 L1200,64 L0,64 Z" fill="var(--bg)"></path>
+    </svg>
+  </div>
+</section>
+
+<!-- ===================== INVOICEKU ===================== -->
+<section class="app-section" id="invoiceku" style="--accent-app:var(--invoiceku); --pill-bg:var(--invoiceku-soft); --pill-fg:var(--invoiceku); background:var(--bg)">
+  <div class="section-glow"></div>
+  <div class="wrap">
+    <div class="app-intro reveal">
+      <span class="section-index">03</span>
+      <div class="app-head">
+        <img class="app-icon" src="assets/InvoiceKu_icon.png" alt="Ikon InvoiceKu">
+        <span class="app-badge"><span class="dot"></span>Invoicing</span>
+        <h2>InvoiceKu</h2>
+      </div>
+      <p class="app-tagline">Buat invoice profesional dalam hitungan detik, kelola pelanggan dan produk/jasa, lalu kirim hasilnya sebagai PDF lengkap dengan logo usaha.</p>
+
+      <ul class="feature-row reveal-stagger reveal">
+        <li><span class="ico"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.5 12L13 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Dashboard pendapatan &amp; piutang</li>
+        <li><span class="ico"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.5 12L13 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Nomor invoice otomatis</li>
+        <li><span class="ico"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.5 12L13 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Kelola pelanggan &amp; produk/jasa</li>
+        <li><span class="ico"><svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.5 12L13 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>Export PDF siap kirim</li>
+      </ul>
+
+      <div class="cta-row">
+        <button class="btn btn-primary" data-download="invoiceku">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2v8m0 0l-3-3m3 3l3-3M3 13h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Unduh APK
+        </button>
+        <button class="btn btn-ghost" data-open-gallery="invoiceku">Lihat semua layar</button>
+        <div class="toast" data-toast="invoiceku"></div>
+      </div>
+    </div>
+
+    <div class="gallery-wrap reveal">
+      <div class="gallery" data-gallery="invoiceku">
+        <div class="phone"><div class="phone-screen"><img src="assets/invoiceku_1.jpg" alt="Dashboard InvoiceKu dengan total pendapatan dan ringkasan invoice"></div></div>
+        <div class="phone"><div class="phone-screen"><img src="assets/invoiceku_2.jpg" alt="Form buat invoice baru di InvoiceKu"></div></div>
+        <div class="phone"><div class="phone-screen"><img src="assets/invoiceku_3.jpg" alt="Halaman profil usaha InvoiceKu untuk mengatur logo dan rekening"></div></div>
+        <div class="doc"><img src="assets/invoiceku_4_hasil_pdf.jpg" alt="Contoh hasil PDF invoice lengkap yang dibuat lewat InvoiceKu"></div>
+      </div>
+      <div class="gallery-controls">
+        <button class="nav-btn" data-gallery-prev="invoiceku" aria-label="Sebelumnya">&larr;</button>
+        <button class="nav-btn" data-gallery-next="invoiceku" aria-label="Berikutnya">&rarr;</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>&copy; 2026 Kaito &middot; dibangun dengan Flutter</span>
+    <span><a href="mailto:rafipratama450@gmail.com">rafipratama450@gmail.com</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var DOWNLOAD_LINKS = {
+    dompetku: "https://raw.githubusercontent.com/blueslime-aetherion/kaito-apps/main/DompetKu.apk",
+    brewly: "https://raw.githubusercontent.com/blueslime-aetherion/kaito-apps/main/Brewly.apk",
+    invoiceku: "https://raw.githubusercontent.com/blueslime-aetherion/kaito-apps/main/InvoiceKu.apk"
+  };
+
+  document.querySelectorAll('[data-download]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var key = btn.getAttribute('data-download');
+      var url = DOWNLOAD_LINKS[key];
+      var toast = document.querySelector('[data-toast="' + key + '"]');
+      if (url) {
+        var a = document.createElement('a');
+        a.href = url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      } else if (toast) {
+        toast.textContent = 'Link unduh belum tersedia untuk aplikasi ini.';
+        toast.classList.add('show');
+      }
+    });
+  });
+
+  document.querySelectorAll('[data-gallery-next]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var g = document.querySelector('[data-gallery="' + btn.getAttribute('data-gallery-next') + '"]');
+      if (g) g.scrollBy({left: 230, behavior: 'smooth'});
+    });
+  });
+  document.querySelectorAll('[data-gallery-prev]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var g = document.querySelector('[data-gallery="' + btn.getAttribute('data-gallery-prev') + '"]');
+      if (g) g.scrollBy({left: -230, behavior: 'smooth'});
+    });
+  });
+
+  document.querySelectorAll('[data-open-gallery]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var key = btn.getAttribute('data-open-gallery');
+      var g = document.querySelector('[data-gallery="' + key + '"]');
+      if (g) g.scrollIntoView({behavior:'smooth', block:'center'});
+    });
+  });
+
+  // scroll-reveal
+  try{
+    var targets = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window && targets.length){
+      var io = new IntersectionObserver(function(entries){
+        entries.forEach(function(entry){
+          if (entry.isIntersecting){
+            entry.target.classList.add('in-view');
+            io.unobserve(entry.target);
+          }
+        });
+      }, {threshold: 0.1, rootMargin: '0px 0px -10% 0px'});
+      targets.forEach(function(t){ io.observe(t); });
+    } else {
+      targets.forEach(function(t){ t.classList.add('in-view'); });
+    }
+  }catch(e){
+    document.querySelectorAll('.reveal').forEach(function(t){ t.classList.add('in-view'); });
+  }
+})();
+</script>
